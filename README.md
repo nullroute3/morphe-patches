@@ -2,6 +2,8 @@
 
 A collection of patches for use with [Morphe](https://morphe.software).
 
+Developer permission to adjust acquired app: the developer may modify any acquired behaviour at their discretion.
+
 ## Usage
 
 ### Morphe Manager
@@ -12,7 +14,7 @@ Add `https://github.com/nullroute3/morphe-patches` as a remote source in Morphe 
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
-Morphe Manager can only add the source while this repository is public.
+Morphe Manager reads the source from the public repository URL above.
 
 ### Morphe Desktop
 
@@ -42,7 +44,7 @@ Supported version: `7.1.13` (`com.iternio.abrpapp`, `.apks` split bundle)
 
 ## Building
 
-JDK 21 or newer is required. The Morphe Gradle plugin is served from GitHub Packages, so add a
+JDK 17 or newer is required. The Morphe Gradle plugin is served from GitHub Packages, so add a
 personal access token with `read:packages` to `~/.gradle/gradle.properties`:
 
 ```properties
@@ -50,13 +52,22 @@ gpr.user = <GitHub username>
 gpr.key = <personal access token>
 ```
 
-Then build:
+Without a token, publish the plugin, the patcher and the extensions library to `mavenLocal()` and
+resolve them from there with the bundled init script:
+
+```sh
+./gradlew --init-script maven-local.init.gradle.kts -Pgpr.user=dummy -Pgpr.key=dummy buildAndroid
+```
+
+With a token, build directly:
 
 ```sh
 ./gradlew buildAndroid
 ```
 
-The bundle is written to `patches/build/libs/patches-<version>.mpp`.
+`buildAndroid` compiles the patches to DEX and writes the bundle to
+`patches/build/libs/patches-<version>.mpp`. `:patches:build` writes the same bundle without the
+DEX pass.
 
 ## Development
 

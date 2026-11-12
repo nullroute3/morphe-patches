@@ -10,6 +10,7 @@ import java.io.File
 private const val BUNDLE_PATH = "assets/index.android.bundle"
 
 private const val GET_BY_ID = 0x45
+private const val GET_BY_ID_SIZE = 6
 private const val LOAD_CONST_TRUE = 0x95
 private const val RET = 0x76
 private const val UNREACHABLE = 0x00
@@ -76,21 +77,25 @@ private fun ByteArray.replaceExactlyOne(pattern: ByteArray, replacement: ByteArr
  * `isPremiumUserSelector`, so they need their own patch.
  */
 private fun ByteArray.unlockPremiumReads() {
-    // GetById, destination register, source register, cache index, string index 63287.
-    val pattern = byteArrayOf(
-        GET_BY_ID.toByte(), 0, 0, 0,
-        (IS_PREMIUM_USER shr 8).toByte(), IS_PREMIUM_USER.toByte(),
-    )
+    // GetById <dst>, <src>, <cache>, isPremiumUser. The three operand bytes vary per call site,
+    // so only the opcode and the string index are matched.
+    val stringIndexHigh = (IS_PREMIUM_USER shr 8).toByte()
+    val stringIndexLow = IS_PREMIUM_USER.toByte()
     var patched = 0
     var at = 0
 
-    while (true) {
-        at = indexOf(pattern, at)
-        if (at < 0) break
+    while (at <= size - GET_BY_ID_SIZE) {
+        val matches = this[at] == GET_BY_ID.toByte() &&
+            this[at + 4] == stringIndexHigh &&
+            this[at + 5] == stringIndexLow
+        if (!matches) {
+            at++
+            continue
+        }
 
-        loadTrue(this[at + 1], pattern.size).copyInto(this, at)
+        loadTrue(this[at + 1], GET_BY_ID_SIZE).copyInto(this, at)
         patched++
-        at += pattern.size
+        at += GET_BY_ID_SIZE
     }
 
     if (patched != 3) {
