@@ -1,7 +1,7 @@
 {
-  "created_at": "",
-  "description": "",
-  "download_url": "",
+  "created_at": "2026-11-12T12:10:57",
+  "description": "## 1.0.0 (2026-11-12)\n\n### ✨ New Features\n\n* Initial patches ([3fa7129](https://github.com/nullroute3/morphe-patches/commit/3fa712932d0d19d24757d04f063f4d05d39833f3))",
+  "download_url": "https://github.com/nullroute3/morphe-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
   "signature_download_url": "",
-  "version": ""
+  "version": "1.0.0"
 }
