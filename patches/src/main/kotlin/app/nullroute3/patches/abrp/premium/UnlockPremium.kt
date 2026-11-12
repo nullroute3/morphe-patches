@@ -13,7 +13,6 @@ private const val GET_BY_ID = 0x45
 private const val GET_BY_ID_SIZE = 6
 private const val LOAD_CONST_TRUE = 0x95
 private const val RET = 0x76
-private const val UNREACHABLE = 0x00
 
 /** String table index of `isPremiumUser` in the 7.1.13 bundle. */
 private const val IS_PREMIUM_USER = 0x37F7
@@ -34,20 +33,29 @@ private fun String.hexToByteArray(): ByteArray =
     chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
 /**
- * `LoadConstTrue r0; Ret r0`, padded with `Unreachable` to [size].
+ * `LoadConstTrue r0; Ret r0`, padded to [size].
  *
- * The padding is never executed, so the function keeps its bytecode size and the function
- * header table needs no change.
+ * The padding is never executed (the function returns at offset 2), so the function keeps
+ * its bytecode size and the function header table needs no change. The padding uses
+ * `LoadConstTrue r0` rather than `Unreachable` so that even a stray jump into the padding
+ * cannot crash the VM.
  */
 private fun returnTrue(size: Int): ByteArray {
     val code = byteArrayOf(LOAD_CONST_TRUE.toByte(), 0x00, RET.toByte(), 0x00)
-    return code + ByteArray(size - code.size) { UNREACHABLE.toByte() }
+    return code + ByteArray(size - code.size) { LOAD_CONST_TRUE.toByte() }
 }
 
-/** `LoadConstTrue <register>`, padded with `Unreachable` to [size]. */
+/**
+ * `LoadConstTrue <register>` repeated to fill [size] bytes.
+ *
+ * `LoadConstTrue` is 2 bytes and idempotent, so repeating it keeps the destination register
+ * `true` while consuming exactly the size of the replaced instruction. Padding with
+ * `Unreachable` would crash the VM: execution continues right after the first
+ * `LoadConstTrue`, straight into the padding.
+ */
 private fun loadTrue(register: Byte, size: Int): ByteArray {
-    val code = byteArrayOf(LOAD_CONST_TRUE.toByte(), register)
-    return code + ByteArray(size - code.size) { UNREACHABLE.toByte() }
+    require(size % 2 == 0) { "the replacement size must be a multiple of 2" }
+    return ByteArray(size) { i -> if (i % 2 == 0) LOAD_CONST_TRUE.toByte() else register }
 }
 
 private fun ByteArray.indexOf(pattern: ByteArray, from: Int = 0): Int {
