@@ -24,6 +24,10 @@ Download `patches-<version>.mpp` from the [releases](https://github.com/nullrout
 java -jar morphe-desktop-all.jar patch --patches patches-<version>.mpp input.apks
 ```
 
+Morphe Desktop needs JDK 21. The `.apks` split bundle is merged automatically, so pass the
+bundle rather than `base.apk`. The output is signed with the Morphe test key; uninstall the
+original app first, because the signature differs.
+
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
@@ -82,6 +86,19 @@ DEX pass.
 - Use semantic commit messages: `feat:` and `fix:` trigger a release, `chore:` does not.
 - Releases, `CHANGELOG.md`, `patches-list.json` and `patches-bundle.json` are produced by `release.yml`. Do not create releases or edit these files by hand.
 - Each app lives in its own package under `patches/src/main/kotlin/app/nullroute3/patches/<app>/`, with its `Compatibility` in `<app>/shared/Constants.kt`.
+
+### Signing releases
+
+Releases are unsigned by default. To sign them, so Morphe Manager rejects a bundle that was
+swapped after publication:
+
+1. Run `./gradlew generateSigningKey`. It writes `morphe-signing.pub` and `morphe-signing.key`.
+2. Commit `morphe-signing.pub`. Never commit `morphe-signing.key`; it is gitignored.
+3. Add the content of `morphe-signing.key` as the `MORPHE_SIGNING_KEY` secret under
+   Settings → Secrets and variables → Actions, then keep a backup and delete the file.
+
+If the key is lost or leaks, generate a new one the same way; users then confirm the new key in
+Morphe Manager before they receive the next release.
 
 See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for patch development.
 
