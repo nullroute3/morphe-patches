@@ -31,7 +31,7 @@ Morphe signing key, so Android requires a fresh install if the original app is i
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.1](https://github.com/nullroute3/morphe-patches/releases/tag/v1.0.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
+> **[v1.0.2-dev.1](https://github.com/nullroute3/morphe-patches/releases/tag/v1.0.2-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
 <details open>
 <summary>📦 A Better Route Planner&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -40,8 +40,8 @@ Morphe signing key, so Android requires a fresh install if the original app is i
 
 **🎯 Supported versions:**
 
-| 7.1.13 |
-| :---: |
+| 7.1.13 | 8.0.1 |
+| :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
