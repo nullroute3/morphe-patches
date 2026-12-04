@@ -1,3 +1,9 @@
+## [1.0.2-dev.1](https://github.com/nullroute3/morphe-patches/compare/v1.0.1...v1.0.2-dev.1) (2026-12-04)
+
+### 🚀 Updated App Support
+
+* Support ABRP 8.0.1 ([956fdd8](https://github.com/nullroute3/morphe-patches/commit/956fdd848ac090baf3437c2e08a98ca1931bff3e))
+
 ## [1.0.1](https://github.com/nullroute3/morphe-patches/compare/v1.0.0...v1.0.1) (2026-11-12)
 
 ### 🐛 Bug Fixes
